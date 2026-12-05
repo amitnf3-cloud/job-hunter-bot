@@ -1,9 +1,10 @@
 # Job Hunter Bot
 
-A personal bot that scans a Telegram job-postings group for Data Analyst/BI
-and Project Manager/Operations roles in Israel, scores them against your
-resumes using the Claude API, and emails a daily digest of jobs scoring 6+ -
-no duplicates.
+A personal bot that scans a Telegram job-postings group plus the Greenhouse
+and Comeet job-board APIs for Data Analyst/BI, Project Manager/Operations,
+and SOC Analyst/Cyber Threat Intelligence roles in Israel, scores them
+against your resumes using the Claude API, and emails a daily digest of
+jobs scoring 6+ - no duplicates.
 
 (Originally used SerpApi's Google Jobs API, but Google Jobs had no usable
 coverage for Israel - see git history for that path if curious.)
@@ -17,8 +18,10 @@ job-hunter-bot/
 ├── resumes/
 │   ├── data_analyst_resume.txt        # redacted placeholder (tracked) - shows the expected format only
 │   ├── project_manager_resume.txt     # redacted placeholder (tracked) - shows the expected format only
+│   ├── soc_analyst_resume.txt         # redacted placeholder (tracked) - shows the expected format only
 │   ├── data_analyst_resume.local.txt  # your REAL Data Analyst/BI resume (gitignored, not tracked)
-│   └── project_manager_resume.local.txt # your REAL PM/Operations resume (gitignored, not tracked)
+│   ├── project_manager_resume.local.txt # your REAL PM/Operations resume (gitignored, not tracked)
+│   └── soc_analyst_resume.local.txt   # your REAL SOC Analyst/CTI resume (gitignored, not tracked)
 ├── data/
 │   └── seen_jobs.json                 # record of already-seen jobs (job_id -> date)
 ├── scripts/
@@ -61,12 +64,13 @@ credentials for local testing. In GitHub Actions, the same names are set as
 repository secrets instead (nothing gets committed).
 
 For local runs, put your real resume text directly in
-`resumes/data_analyst_resume.local.txt` and
-`resumes/project_manager_resume.local.txt` (gitignored - never committed).
+`resumes/data_analyst_resume.local.txt`,
+`resumes/project_manager_resume.local.txt`, and
+`resumes/soc_analyst_resume.local.txt` (gitignored - never committed).
 The tracked `resumes/*.txt` files are redacted placeholders kept only to
 show the expected format.
 
 For the GitHub Actions daily run, your real resume text also needs to exist
-as two repository secrets - `DATA_ANALYST_RESUME` and
-`PROJECT_MANAGER_RESUME` (full resume text as the secret value) - which the
+as three repository secrets - `DATA_ANALYST_RESUME`, `PROJECT_MANAGER_RESUME`,
+and `SOC_ANALYST_RESUME` (full resume text as the secret value) - which the
 workflow writes to the same `*.local.txt` paths at the start of each run.

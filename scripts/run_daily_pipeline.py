@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Daily pipeline: fetch recent Telegram messages, JobNet postings,
-Greenhouse job-board listings, and Comeet job-board listings, filter by
-track/location keywords, fetch each matching job's real description
-(falling back to the Telegram text when that fails), score against the
-matching resume, skip jobs already seen, and email ONE combined digest of
-the rest - all sources feed the same scoring/email pipeline rather than
-sending separate emails.
+"""Daily pipeline: fetch recent Telegram messages, Greenhouse job-board
+listings, and Comeet job-board listings, filter by track/location
+keywords, fetch each matching job's real description (falling back to the
+Telegram text when that fails), score against the matching resume, skip
+jobs already seen, and email ONE combined digest of the rest - all sources
+feed the same scoring/email pipeline rather than sending separate emails.
 
 Replaces the earlier SerpApi/Google Jobs source, which had no usable
 coverage for Israel.
+
+JobNet was dropped as a source - see fetch_jobnet_positions.py (kept for
+reference/possible future re-enable) - too few relevant postings to be
+worth the noise in the digest.
 """
 
 import os
@@ -25,7 +28,6 @@ from telethon.sessions import StringSession
 from fetch_telegram_messages import fetch_recent_messages
 from filter_messages import filter_messages
 from fetch_job_description import get_job_description
-from fetch_jobnet_positions import fetch_jobnet_jobs
 from fetch_greenhouse_jobs import fetch_greenhouse_jobs
 from fetch_comeet_jobs import fetch_comeet_jobs
 from score_job import score_job
@@ -153,10 +155,6 @@ def main():
         description, url = get_job_description(message.text)
         job = build_job_dict(message, description, url, group)
         candidates.append((job_id, job, track))
-
-    jobnet_matches = fetch_jobnet_jobs(config, seen=seen)
-    print(f"JobNet: {len(jobnet_matches)} new matched job(s)")
-    candidates.extend(jobnet_matches)
 
     greenhouse_matches = fetch_greenhouse_jobs(config, seen=seen)
     print(f"Greenhouse: {len(greenhouse_matches)} new matched job(s)")

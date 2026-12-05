@@ -1,74 +1,103 @@
 Your Name
-Team-worker, fast and self-learner, strong analytical skills, responsible
-and dedicated to missions, curious with high social skills.
-Passionate for data and analytics, I'm eager to leverage my education and
-skills in data-driven environments.
-I have high work ethic, creative mindset, out of the box thinking and loyal to
-workplaces.
+Data Analyst | Python, SQL, Splunk & AI Automation
 
 Tel Aviv, Israel
 05X-XXXXXXX
 your.email@example.com
 LinkedIn: Your Name
+GitHub: your-github-username
+
+SUMMARY
+Data analyst in a government SOC with hands-on Splunk (SPL), SQL and Python
+experience. Builds data pipelines across 10+ sources, dashboards and
+anomaly detection, and automates recurring reporting. Builds AI-powered
+tools with the Claude API and AI-assisted development, including a daily
+LLM job-matching pipeline and an ERP/CRM portal with order forecasting.
+B.A. in Information Systems Management, with honors.
 
 EXPERIENCE
 
-SOC Analyst - Data Analysis Focus, Ministry of Energy
-01.01.2025-present
-- Analyzed large-scale datasets using Splunk and big data technologies to identify trends,
-  anomalies, and actionable insights.
-- Designed and developed interactive dashboards, reports, and visualizations while building
-  and optimizing complex SPL queries to support KPI tracking and data-driven decision-making.
-- Extracted, parsed, normalized, enriched, and correlated structured and unstructured data
-  from multiple sources to improve data quality, analytical accuracy and reporting efficiency.
-- Developed data models, business rules, correlation logic and automated alerts to
-  streamline analytical processes and optimize operational workflows.
-- Collaborated with cross-functional teams to translate business requirements into scalable
-  data solutions, perform analytical investigations, and deliver actionable recommendations.
-- Used SIEM to monitor and investigate security events, correlate logs across multiple
-  sources, and analyze network traffic (TCP/IP, HTTP/S, DNS) to identify anomalies and
-  support incident investigations.
+SOC Analyst, Data Analysis Focus, Ministry of Energy
+Jan 2025 - Present
+- Built and maintain Splunk data pipelines (extraction, regex parsing,
+  normalization, enrichment), and integrated 10+ data sources with IT
+  teams, adding correlation logic and automated alerts.
+- Built and maintain 3 Splunk dashboards (Dashboard Studio, Classic,
+  drilldowns) for KPI tracking and investigations, refined in short
+  feedback cycles with analysts.
+- Built an intelligence dashboard that organizes alerts and replaced the
+  manual weekly intelligence report.
+- Automated the daily SOC report (PDF generated from Splunk exports),
+  saving 30 minutes per shift.
+- Built an offline tool, used by every morning shift, that merges
+  indicators (IOCs) from four sources, saving each analyst 2 hours of
+  manual work a day.
+- Built a Python tool that checks IPs against six threat-intelligence
+  sources and outputs a scored risk report (1 to 10).
+- Analyze large datasets in Splunk with complex SPL (including joins) to
+  find trends and anomalies, and define data requirements with analysts
+  and investigators to close visibility gaps.
 
-Security Service man, The National Cyber Array
+Security Officer, Government Cyber Facility, Be'er Sheva
 2022-2025
-- Guard at the Government Cyber Facility in Beer Sheva, responsible for the security of
-  classified information and systems.
-- Utilized multitasking skills to manage various security protocols and ensure the safety of
-  the facility.
-- Demonstrated high social abilities in interacting with colleagues and stakeholders.
+- Responsible for physical and information security at a classified
+  government cyber facility; enforced access-control and security
+  procedures.
 
-MILITARY SERVICE
+PROJECTS
 
-Paratroopers Brigade, IDF
-2017-2020
-- Served as a fighter in Infantry Regiment 202, fulfilling the role of Commander Assistant.
-- Awarded a regimental excellence commendation for demonstrating exceptional courage,
-  dedication, leadership, teamwork, camaraderie, selflessness and helpfulness.
+AI Job-Matching Pipeline | Python, Claude API, GitHub Actions | 2026
+- Built a daily pipeline that collects job posts from a Telegram channel
+  (Telethon), Greenhouse and Comeet, scores each post 1 to 10 against my
+  resume versions with the Claude API, and emails a ranked digest.
+- Tuned the scoring rules and cut API costs by moving from Opus to
+  Sonnet; runs daily on GitHub Actions, with personal data in GitHub
+  Secrets | github.com/your-github-username/job-hunter-bot
+
+ERP/CRM Portal for a Kitchenware Importer | Freelance, end to end | 2026
+- Built an internal ERP/CRM portal (React, TypeScript, Supabase,
+  Lovable) covering customers, orders, inventory, tasks, installations,
+  warranty and service.
+- Built order forecasting from historical orders to plan supplier orders
+  and stock levels, plus a management dashboard (revenue, profit, stock,
+  operations).
+- Led the migration of the full customer history from a legacy CRM,
+  reconciling three data sources.
+- Integrated Rivhit accounting, Dropbox and Google Calendar; automated
+  invoicing, debt tracking and month-end distributor billing. Used
+  Claude for development, QA and automated code review.
+
+Equipment Management System | Paratroopers company | 2026
+- Built a system used daily to track equipment for about 100 soldiers in
+  6 platoons: Telegram bot (Python, FastAPI), PostgreSQL on AWS RDS with
+  full action history, and per-platoon Excel reports.
+- Set up CI/CD with GitHub Actions and automatic deploy with health
+  check and rollback; building an offline-first web app (PWA). Claude
+  Code | github.com/your-github-username/management-bot
 
 EDUCATION
 
-B.A. in Information Systems Management
-Ben Gurion University
-Graduated with Honors, Final GPA- 88.
+B.A. Information Systems Management
+Ben-Gurion University
+Graduated with honors, GPA 88
 2022-2025
 
-Full matriculation
-Hadarim High School - Hod Hasharon
-2014-2017
+MILITARY SERVICE
 
-DATA ANALYSIS TOOLS
-- SPL-Splunk
-- SQL
-- Power BI
-- Tableau
-- R
+Paratroopers Brigade, IDF, Regiment 202
+2017-2020
+- Combat soldier and Commander Assistant. Regimental Excellence Award
+  for leadership, dedication and teamwork.
 
-TECHNICAL SKILLS
-- Java
-- JavaScript
-- Python
-- Proficiency in Microsoft Office & Google applications
+SKILLS
+Data & Analytics: SQL, PostgreSQL, Splunk (SPL), Google SecOps (UDM),
+Excel, Power BI, Tableau, R, ETL, anomaly detection, forecasting
+AI & Automation: Claude API, LLM-based automation, prompt engineering,
+Claude Code, Lovable
+Programming & Cloud: Python, JavaScript, Java, PowerShell, FastAPI,
+Supabase, AWS (EC2, RDS), GitHub Actions
+Security & Networking: SIEM, log correlation, TCP/IP, HTTP/S, DNS
 
 LANGUAGES
 Hebrew - Native
-English - High level
+English - Full professional proficiency

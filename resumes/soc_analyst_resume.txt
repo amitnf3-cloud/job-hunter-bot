@@ -1,0 +1,96 @@
+Your Name
+SOC Analyst (Tier 2) | Cyber Threat Intelligence
+
+Tel Aviv, Israel
+05X-XXXXXXX
+your.email@example.com
+LinkedIn: Your Name
+GitHub: your-github-username
+
+SUMMARY
+SOC Tier 2 analyst in a government security operations center, with
+hands-on experience in SIEM investigations, Splunk (SPL), Google SecOps
+(UDM), log correlation and threat intelligence (KELA). Tracks critical
+CVEs and vendor advisories and issues severity-based remediation alerts.
+Builds Python tools that consolidate IOCs and score IPs against
+threat-intelligence sources, and deploys systems on AWS with security
+built in. B.A. in Information Systems Management, with honors.
+
+EXPERIENCE
+
+SOC Analyst Tier 2, Ministry of Energy
+Jan 2025 - Present
+- Monitor and investigate security events in SIEM; correlate logs
+  across multiple sources and analyze network traffic (TCP/IP, HTTP/S,
+  DNS) to identify anomalies and support incident investigations.
+- Track critical CVEs and vendor advisories (CVSS, affected versions,
+  impact, mitigations) in a structured tracker and issue severity-based
+  alerts with patching recommendations to the organization.
+- Work with the KELA threat intelligence platform as part of daily
+  intelligence work.
+- Built a Python tool that checks IPs against six threat-intelligence
+  sources and produces a scored risk report (1 to 10).
+- Built an offline tool, used by every morning shift, that consolidates
+  IOCs from four sources, saving each analyst 2 hours of manual work a
+  day.
+- Built an intelligence dashboard that organizes alerts and replaced the
+  manual weekly intelligence report.
+- Integrated 10+ data sources with IT teams, developing correlation
+  logic and automated alerts; build and maintain Splunk pipelines (regex
+  parsing, normalization, enrichment).
+- Write complex SPL searches (including joins), built and maintain 3
+  dashboards, and prepare attack-trend statistics for senior management.
+- Automated the daily SOC report (PDF generated from Splunk exports),
+  saving 30 minutes per shift.
+
+Security Officer, Government Cyber Facility, Be'er Sheva
+2022-2025
+- Responsible for physical and information security at a classified
+  government cyber facility; enforced access-control and security
+  protocols.
+
+PROJECTS
+
+Equipment Management System | Paratroopers company | 2026
+- Built and run a system on AWS, used daily to track equipment for about
+  100 soldiers in 6 platoons: Telegram bot (Python), PostgreSQL on RDS
+  reachable only from the server's security group, server access
+  through Session Manager with no open SSH, and HTTPS via Caddy.
+- Building an offline web app with one-time-code login: only hashes
+  stored, brute-force limits and HttpOnly session cookies. CI scans for
+  secret files; deploys roll back automatically. Claude Code |
+  github.com/your-github-username/management-bot
+
+ERP/CRM Portal for a Kitchenware Importer | Freelance, end to end | 2026
+- Building an internal ERP/CRM portal (React, TypeScript, Supabase) for
+  customers, orders, inventory and service; every PR is reviewed for
+  bugs, security (row-level security, role-based access) and
+  performance, with nightly backups and a recovery guide.
+
+EDUCATION
+
+B.A. Information Systems Management
+Ben-Gurion University
+Graduated with honors, GPA 88
+2022-2025
+
+TECHNICAL SKILLS
+Security analysis: SIEM, Splunk (SPL), Google SecOps (UDM), KELA, log
+correlation, IOC consolidation, threat-intelligence lookups, anomaly
+detection, security reporting
+Vulnerability management: CVE tracking, CVSS scoring, vendor advisory
+analysis, remediation alerting
+Cloud & automation: Python, PowerShell, SQL, PostgreSQL, AWS (EC2, RDS,
+security groups, Session Manager), GitHub Actions
+Networking: TCP/IP, HTTP/S, DNS
+
+MILITARY SERVICE
+
+Paratroopers Brigade, IDF, Regiment 202
+2017-2020
+- Combat soldier and Commander Assistant. Regimental Excellence Award
+  for leadership, dedication and teamwork.
+
+LANGUAGES
+Hebrew - Native
+English - Full professional proficiency

@@ -44,10 +44,39 @@ tracks:
       - "operations specialist"
       - "production specialist"
       - "product execution manager"
+      - "business operations manager"
+      - "business operation manager"
+      - "business operations"
+      - "biz ops manager"
+      - "biz ops"
       # Hebrew for "operations" - catches Hebrew-titled postings like
       # "רכז.ת תפעול ואדמיניסטרציה" (Operations & Administration Coordinator)
       # that the English-only keywords above were structurally missing.
       - "תפעול"
+
+  - id: soc_analyst
+    name: "SOC Analyst / Cyber Threat Intelligence"
+    # .local.txt - untracked, real resume content (see .gitignore /
+    # README). resumes/soc_analyst_resume.txt is a redacted placeholder
+    # kept in git only to show the expected structure/format.
+    resume_file: "resumes/soc_analyst_resume.local.txt"
+    keywords:
+      - "soc analyst"
+      - "security analyst"
+      - "cyber security analyst"
+      - "cybersecurity analyst"
+      - "threat intelligence analyst"
+      - "threat intelligence"
+      - "incident response analyst"
+      - "cyber analyst"
+      - "siem analyst"
+      - "security operations analyst"
+      - "vulnerability analyst"
+      - "cti analyst"
+      # Hebrew titles for the same roles.
+      - "אנליסט סייבר"
+      - "אנליסט אבטחת מידע"
+      - "אנליסט soc"
 
 # AI scoring settings (Claude API)
 scoring:
