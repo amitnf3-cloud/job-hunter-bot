@@ -72,5 +72,5 @@ show the expected format.
 
 For the GitHub Actions daily run, your real resume text also needs to exist
 as three repository secrets - `DATA_ANALYST_RESUME`, `PROJECT_MANAGER_RESUME`,
-and `SOC_ANALYST_RESUME` (full resume text as the secret value) - which the
+and `CYBER_RESUME` (full resume text as the secret value) - which the
 workflow writes to the same `*.local.txt` paths at the start of each run.
