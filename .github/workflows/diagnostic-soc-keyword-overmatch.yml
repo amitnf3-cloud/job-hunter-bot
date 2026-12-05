@@ -1,0 +1,25 @@
+name: Diagnostic - SOC Keyword Overmatch Check
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  soc-keyword-overmatch-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check which soc_analyst keyword over-matches Wiz's Greenhouse postings (no secrets needed)
+        run: python scripts/diagnostic_soc_keyword_overmatch.py
