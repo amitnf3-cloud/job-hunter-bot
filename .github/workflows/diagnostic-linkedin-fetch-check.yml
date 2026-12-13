@@ -1,0 +1,25 @@
+name: Diagnostic - LinkedIn Job Link Fetch Check
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  linkedin-fetch-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check what a plain fetch of a real LinkedIn job link returns (no secrets needed)
+        run: python scripts/diagnostic_linkedin_fetch_check.py
