@@ -9,6 +9,7 @@ LinkedIn-email-based source is worth building.
 """
 
 import sys
+import time
 
 import requests
 
@@ -16,6 +17,17 @@ from fetch_job_description import extract_visible_text, MIN_DESCRIPTION_LENGTH
 
 USER_AGENT = "Mozilla/5.0 (compatible; JobHunterBot/1.0)"
 REQUEST_TIMEOUT_SECONDS = 10
+DELAY_BETWEEN_REQUESTS_SECONDS = 8
+
+REQUIREMENT_SIGNAL_WORDS = [
+    "qualifications",
+    "requirements",
+    "responsibilities",
+    "years of experience",
+    "what you'll do",
+    "what you will do",
+    "who we are looking for",
+]
 
 # Real "View job" links pulled from actual LinkedIn job-alert emails,
 # stripped down to the bare /jobs/view/{id}/ path (tracking params removed).
@@ -27,7 +39,10 @@ SAMPLE_URLS = [
 
 
 def main():
-    for url in SAMPLE_URLS:
+    for i, url in enumerate(SAMPLE_URLS):
+        if i > 0:
+            time.sleep(DELAY_BETWEEN_REQUESTS_SECONDS)
+
         print("=" * 80)
         print(url)
         print("=" * 80)
@@ -40,7 +55,10 @@ def main():
         print(f"-> HTTP {response.status_code}, {len(response.text)} raw HTML chars")
         text = extract_visible_text(response.text)
         print(f"-> Extracted visible text: {len(text)} chars (min useful length is {MIN_DESCRIPTION_LENGTH})")
-        print(f"-> First 500 chars: {text[:500]!r}")
+
+        found_signals = [w for w in REQUIREMENT_SIGNAL_WORDS if w in text.lower()]
+        print(f"-> Requirement-signal words found: {found_signals or 'NONE'}")
+        print(f"-> First 3000 chars: {text[:3000]!r}")
         print()
 
 
