@@ -1,0 +1,26 @@
+name: Diagnostic - Company List Platform Triage
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  company-list-triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Detect which ATS platform each candidate company's careers page actually uses (no secrets needed)
+        run: python scripts/diagnostic_company_list_triage.py
