@@ -53,6 +53,30 @@ tracks:
       # "רכז.ת תפעול ואדמיניסטרציה" (Operations & Administration Coordinator)
       # that the English-only keywords above were structurally missing.
       - "תפעול"
+      # Project management - explicit emphasis requested, English + Hebrew
+      # (Hebrew has both the role noun and the field/department phrasing).
+      - "project management"
+      - "ניהול פרויקטים"
+      - "מנהל פרויקטים"
+      - "מנהלת פרויקטים"
+      - "מנהל/ת פרויקטים"
+      # Information systems roles - matches the candidate's actual degree
+      # field (B.A. Information Systems Management), compound phrases only
+      # (same lesson as the SOC-track "threat intelligence" overmatch bug -
+      # a bare "מערכות מידע"/"information systems" would hit almost any
+      # posting that just mentions the degree as a nice-to-have).
+      - "information systems manager"
+      - "information systems analyst"
+      - "information systems coordinator"
+      - "מנהל מערכות מידע"
+      - "מנהלת מערכות מידע"
+      - "מנהל/ת מערכות מידע"
+      - "אנליסט מערכות מידע"
+      - "אנליסטית מערכות מידע"
+      - "אנליסט/ית מערכות מידע"
+      - "רכז מערכות מידע"
+      - "רכזת מערכות מידע"
+      - "רכז/ת מערכות מידע"
 
   - id: soc_analyst
     name: "SOC Analyst / Cyber Threat Intelligence"
