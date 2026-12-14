@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Fetch job postings from Comeet's public Careers API - a fourth job
-source alongside Telegram, JobNet, and Greenhouse, feeding the same
-score_job()/dedup/email pipeline for one combined daily digest.
+"""Fetch job postings from Comeet's public Careers API - a third job
+source alongside Telegram and Greenhouse, feeding the same
+score_job()/dedup/email pipeline for one combined daily digest. (JobNet
+was dropped as a source - see run_daily_pipeline.py.)
 
-Covers the 10 companies confirmed (via manual exploration, see
-explore_comeet.py) to expose a working Comeet Careers API with a
-resolvable company uid + token. mend.io and HiBob use a different HTML
-template that our COMPANY_DATA extractor couldn't parse - tracked
-separately rather than blocking the other ten.
+Covers the 12 companies confirmed (via manual exploration, see
+explore_comeet.py and explore_comeet_batch2.py) to expose a working
+Comeet Careers API with a resolvable company uid + token. mend.io and
+HiBob use a different HTML template that our COMPANY_DATA extractor
+couldn't parse - tracked separately rather than blocking the rest.
 
 Unlike Greenhouse, Comeet's API has no description field anywhere -
 confirmed live on both the positions list AND the single-position detail
@@ -57,6 +58,14 @@ COMPANIES = [
     ("CodeValue", "81.009", "1896249367AD189DD1C48ABFDD1189"),
     ("Pentera", "C5.00D", "5CD1D013435289B343501D012E682E68289B"),
     ("Abra", "12.003", "21384C109806394262131098213426"),
+    # Added from the user's shared 75-company list (see
+    # diagnostic_company_list_triage.py / explore_comeet_batch2.py) -
+    # confirmed live via the real positions API.
+    ("Paragon", "76.006", "67626C46762D3A33B02D3A204E26C4676676"),
+    # A second, distinct Abra board (not a duplicate of the "Abra" entry
+    # above - different uid/token, confirmed live, 89 open positions vs.
+    # the other board's count) - likely their R&D-specific careers page.
+    ("Abra R&D", "15.007", "517197323A1A2E1973A2E145CA2E0A2E"),
 ]
 
 

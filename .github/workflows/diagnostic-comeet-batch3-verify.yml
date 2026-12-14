@@ -1,0 +1,25 @@
+name: Diagnostic - Comeet Batch 3 Verify (FINAL, RISE)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  comeet-batch3-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Extract/confirm uid+token for FINAL and RISE against the real API (no secrets needed)
+        run: python scripts/explore_comeet_batch3.py
