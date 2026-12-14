@@ -1,0 +1,25 @@
+name: Diagnostic - Workday Explore (Intel, CrowdStrike)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  workday-explore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Find embedded Workday URL and probe listing API (no secrets needed)
+        run: python scripts/explore_workday_companies.py
