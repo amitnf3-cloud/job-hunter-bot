@@ -16,7 +16,7 @@ worth the noise in the digest.
 
 import os
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import anthropic
@@ -31,7 +31,8 @@ from fetch_job_description import get_job_description
 from fetch_greenhouse_jobs import fetch_greenhouse_jobs
 from fetch_comeet_jobs import fetch_comeet_jobs
 from score_job import score_job
-from seen_jobs import load_seen, save_seen, prune_old_entries
+from seen_jobs import load_seen, save_seen, prune_old_entries, canonical_job_id
+from run_state import load_last_run_at, save_last_run_at, compute_effective_lookback_hours
 from send_email import build_email_html, send_email
 
 load_dotenv()  # loads .env into the environment for local runs, if present
@@ -82,7 +83,13 @@ def apply_extracted_fields(job, result):
         job["company_description"] = result["company_description"]
 
 
-def get_telegram_job_id(message, track):
+def get_telegram_message_marker(message, track):
+    """Cheap, per-message pre-check key - NOT the dedup key used to decide
+    whether a job gets sent (see canonical_job_id for that). Lets a run
+    skip the network fetch for a literal Telegram message it has already
+    processed before, which matters more now that the lookback window is
+    widened dynamically (see run_state.py) and so can deliberately overlap
+    with the previous run's window."""
     return f"{message.id}:{track['id']}"
 
 
@@ -124,7 +131,7 @@ def main():
 
     config = load_config()
     group = config["telegram"]["group"]
-    hours_lookback = config["telegram"]["hours_lookback"]
+    configured_hours_lookback = config["telegram"]["hours_lookback"]
     min_score = config["scoring"]["min_score_to_include"]
 
     client_ai = anthropic.Anthropic()
@@ -132,6 +139,15 @@ def main():
     seen_jobs_path = REPO_ROOT / config["storage"]["seen_jobs_file"]
     seen = prune_old_entries(load_seen(seen_jobs_path))
     today = date.today().isoformat()
+
+    last_run_path = REPO_ROOT / config["storage"]["last_run_file"]
+    last_run_at = load_last_run_at(last_run_path)
+    run_started_at = datetime.now(timezone.utc)
+    hours_lookback = compute_effective_lookback_hours(configured_hours_lookback, last_run_at, now=run_started_at)
+    print(
+        f"Telegram lookback: {hours_lookback:.1f}h "
+        f"(configured default {configured_hours_lookback}h, last run at {last_run_at.isoformat() if last_run_at else 'never recorded'})"
+    )
 
     with TelegramClient(StringSession(telegram_session_string), int(telegram_api_id), telegram_api_hash) as client:
         messages = fetch_recent_messages(client, group, hours_lookback)
@@ -148,12 +164,22 @@ def main():
     candidates = []  # (job_id, job, track)
 
     for message, track in matched_pairs:
-        job_id = get_telegram_job_id(message, track)
-        if job_id in seen:
-            continue  # already scored in a previous run - skip
+        marker = get_telegram_message_marker(message, track)
+        if marker in seen:
+            continue  # this literal message was already processed - skip, no fetch needed
 
         description, url = get_job_description(message.text)
         job = build_job_dict(message, description, url, group)
+        # Marked regardless of the cross-source check below, so a repeat
+        # encounter of this exact message (overlapping lookback windows)
+        # skips the fetch above next time even if it turns out to be a
+        # cross-source duplicate this time.
+        seen[marker] = today
+
+        job_id = canonical_job_id(job["link"], track["id"])
+        if job_id in seen:
+            continue  # same real posting already sent via another source (or this one) - skip
+
         candidates.append((job_id, job, track))
 
     greenhouse_matches = fetch_greenhouse_jobs(config, seen=seen)
@@ -163,6 +189,24 @@ def main():
     comeet_matches = fetch_comeet_jobs(config, seen=seen)
     print(f"Comeet: {len(comeet_matches)} new matched job(s)")
     candidates.extend(comeet_matches)
+
+    # The canonical job_id is now shared across all three sources (see
+    # canonical_job_id), so the SAME real posting found two different ways
+    # within this single run (e.g. a Telegram-shared link to a job the
+    # native Comeet fetch also finds) would otherwise both still be
+    # "not yet in `seen`" at this point - each source only checks against
+    # the seen dict loaded from disk at the start of the run, not against
+    # each other's in-flight candidates - and get scored/sent twice in the
+    # same digest. Dedup the combined list before scoring, keeping the
+    # first occurrence.
+    seen_this_run = set()
+    deduped_candidates = []
+    for job_id, job, track in candidates:
+        if job_id in seen_this_run:
+            continue
+        seen_this_run.add(job_id)
+        deduped_candidates.append((job_id, job, track))
+    candidates = deduped_candidates
 
     print(f"{len(candidates)} total new job(s) to score")
 
@@ -189,6 +233,12 @@ def main():
     subject = f"{config['email']['subject_prefix']} - {today}"
     send_email(subject, html_body, gmail_address, gmail_app_password, email_to)
     print(f"\nEmail sent to {email_to}: {included_count} job(s) scoring {min_score}+.")
+
+    # Only recorded once the whole run has succeeded - if anything above
+    # raises, the marker stays at the last known-good run, so next time's
+    # effective lookback widens to cover all the way back to it rather
+    # than silently losing today's gap.
+    save_last_run_at(last_run_path, run_started_at)
 
 
 if __name__ == "__main__":

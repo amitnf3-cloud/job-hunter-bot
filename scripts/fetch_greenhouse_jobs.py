@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch job postings from Greenhouse's public Job Board API - a third job
-source alongside Telegram and JobNet, feeding the same
-score_job()/dedup/email pipeline for one combined daily digest.
+"""Fetch job postings from Greenhouse's public Job Board API - a second
+job source alongside Telegram (plus Comeet - see fetch_comeet_jobs.py),
+feeding the same score_job()/dedup/email pipeline for one combined daily
+digest. (JobNet was dropped as a source - see run_daily_pipeline.py.)
 
 Covers the 7 companies confirmed (via manual research) to use Greenhouse.
 Uses the documented, unauthenticated Job Board API
@@ -14,6 +15,7 @@ import requests
 
 from fetch_job_description import extract_visible_text, MAX_DESCRIPTION_LENGTH
 from filter_messages import matching_tracks
+from seen_jobs import canonical_job_id
 
 API_BASE = "https://boards-api.greenhouse.io/v1/boards"
 USER_AGENT = "Mozilla/5.0 (compatible; JobHunterBot/1.0)"
@@ -58,10 +60,12 @@ def build_job_dict(title, company_name, location, description, link):
     }
 
 
-def get_job_id(greenhouse_job_id, track):
-    """Namespaced like JobNet's jobnet: keys, to avoid collisions with
-    Telegram's bare-integer message-id keys and JobNet's jobnet: keys."""
-    return f"greenhouse:{greenhouse_job_id}:{track['id']}"
+def get_job_id(link, track):
+    """Shared link-based dedup key (seen_jobs.canonical_job_id) - the same
+    real posting can also surface via a Telegram-shared link to this exact
+    page, so keying by the job's own Greenhouse-assigned id would let it
+    get sent twice under two different keys."""
+    return canonical_job_id(link, track["id"])
 
 
 def _location_is_relevant(location, location_keywords, location_exclude_keywords):
@@ -107,7 +111,7 @@ def fetch_greenhouse_jobs(config, seen=None):
 
             text_for_track_matching = f"{title} {description}"
             for track in matching_tracks(text_for_track_matching, tracks):
-                job_id = get_job_id(job.get("id"), track)
+                job_id = get_job_id(link, track)
                 if job_id in seen:
                     continue
                 job_dict = build_job_dict(title, company_name, location, description, link)
