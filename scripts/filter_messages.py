@@ -38,8 +38,22 @@ def matches_location(text, location_keywords, location_exclude_keywords):
 
 def matching_tracks(text, tracks):
     """Return the track dicts (from config['tracks']) whose keywords appear
-    in the message text. A message may match zero, one, or multiple tracks."""
-    return [track for track in tracks if _contains_any(text, track.get("keywords", []))]
+    in the message text. A message may match zero, one, or multiple tracks.
+
+    A track's optional `exclude_keywords` blocks a match even if one of its
+    own keywords also matched - needed because keyword matching is a plain
+    substring check with no notion of context: e.g. project_manager's
+    "operations analyst" is also a substring of soc_analyst's own "security
+    operations analyst", so without this, a SOC/shift posting would
+    incorrectly also show up under Project Manager/Operations."""
+    matched = []
+    for track in tracks:
+        if not _contains_any(text, track.get("keywords", [])):
+            continue
+        if _contains_any(text, track.get("exclude_keywords", [])):
+            continue
+        matched.append(track)
+    return matched
 
 
 def filter_messages(messages, config):

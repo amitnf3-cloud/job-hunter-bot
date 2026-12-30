@@ -52,6 +52,7 @@ tracks:
       - "process analyst"
       - "operational excellence"
       - "product operations"
+      - "operations analyst"
       - "אנליסט תהליכים"
       - "אנליסטית תהליכים"
       - "אנליסט/ית תהליכים"
@@ -85,6 +86,12 @@ tracks:
       - "רכז מערכות מידע"
       - "רכזת מערכות מידע"
       - "רכז/ת מערכות מידע"
+    # "operations analyst" above is also a substring of soc_analyst's own
+    # "security operations analyst" - without this, a SOC/shift posting
+    # would incorrectly also show up under this track. See
+    # filter_messages.matching_tracks().
+    exclude_keywords:
+      - "security operations analyst"
 
   - id: soc_analyst
     name: "SOC Analyst / Cyber Threat Intelligence"

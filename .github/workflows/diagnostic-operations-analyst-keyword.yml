@@ -1,0 +1,25 @@
+name: Diagnostic - Operations Analyst Keyword Check
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  operations-analyst-keyword-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check the new "operations analyst" keyword against live postings (no secrets needed)
+        run: python scripts/diagnostic_operations_analyst_keyword.py
