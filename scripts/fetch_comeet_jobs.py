@@ -35,6 +35,7 @@ import requests
 
 from fetch_job_description import extract_visible_text, MAX_DESCRIPTION_LENGTH
 from filter_messages import matching_tracks
+from seen_jobs import canonical_job_id
 
 API_BASE = "https://www.comeet.co/careers-api/2.0/company"
 USER_AGENT = "Mozilla/5.0 (compatible; JobHunterBot/1.0)"
@@ -137,10 +138,12 @@ def build_job_dict(title, company_name, location, description, link):
     }
 
 
-def get_job_id(comeet_position_uid, track):
-    """Namespaced like the other sources' dedup keys, to avoid
-    collisions across sources."""
-    return f"comeet:{comeet_position_uid}:{track['id']}"
+def get_job_id(link, track):
+    """Shared link-based dedup key (seen_jobs.canonical_job_id) - the same
+    real posting can also surface via a Telegram-shared link to this exact
+    hosted page, so keying by Comeet's own position uid would let it get
+    sent twice under two different keys."""
+    return canonical_job_id(link, track["id"])
 
 
 def _location_is_relevant(location):
@@ -169,12 +172,12 @@ def fetch_comeet_jobs(config, seen=None):
 
             title = position.get("name", "")
             department = position.get("department", "")
+            link = position.get("url_comeet_hosted_page", "")
             for track in matching_tracks(f"{title} {department}", tracks):
-                job_id = get_job_id(position.get("uid"), track)
+                job_id = get_job_id(link, track)
                 if job_id in seen:
                     continue
 
-                link = position.get("url_comeet_hosted_page", "")
                 description = fetch_position_description(link) or title
                 location_name = location.get("name") or "N/A"
                 job_dict = build_job_dict(title, company_name, location_name, description, link)
