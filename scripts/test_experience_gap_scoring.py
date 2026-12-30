@@ -21,6 +21,14 @@ Tests the updated SYSTEM_PROMPT's experience-gap weighting:
      (if junior) operations/process-coordination experience. Expect
      this NOT to be penalized the way #3 is, since the candidate has
      genuine, if limited, experience in the actual required field.
+  5. The second follow-up fix: within a field the candidate DOES have
+     real experience in, the ~3x tolerance no longer scales without
+     limit at low absolute experience - a posting wanting 5+ years of
+     project management against the project_manager resume's ~1-2
+     years of real (if junior) PM-adjacent experience is still under
+     3x by raw ratio, but should now score low enough (5 or below) to
+     be excluded from the daily digest, not waved through as a small,
+     bridgeable gap the way Case 4's "2+ years" posting correctly is.
 
 Safe to delete once the scoring behavior is confirmed.
 """
@@ -84,6 +92,22 @@ PROJECT_MANAGER_JOB = {
     ),
 }
 
+SENIOR_PROJECT_MANAGER_JOB = {
+    "title": "Senior Project Manager",
+    "company_name": "Example Senior Projects Co",
+    "location": "Tel Aviv, Israel",
+    "description": (
+        "We are looking for a Senior Project Manager with 5+ years of "
+        "project management experience to lead our largest, most complex "
+        "projects end to end. Responsibilities include owning project "
+        "timelines and budgets, managing senior stakeholders, and "
+        "mentoring junior project coordinators. Requirements: 5+ years of "
+        "project management experience, proven track record leading "
+        "large-scale projects, strong organizational and communication "
+        "skills, experience with MS Project or similar PM tools."
+    ),
+}
+
 
 def main():
     api_key = os.environ.get("ANTHROPIC_API_KEY")
@@ -113,6 +137,11 @@ def main():
     print("\n=== Case 4: Contrast - SAME PM posting, resume WITH real (junior) PM-adjacent experience ===")
     print("Expect: NOT penalized the way Case 3 is - genuine field experience, even if junior, bridges the gap.\n")
     result = score_job(PROJECT_MANAGER_JOB, pm_resume_text, client)
+    print(json.dumps(result, indent=2))
+
+    print("\n=== Case 5: Same field, but posting wants 5+ years against ~1-2 years real PM-adjacent experience ===")
+    print("Expect: score 5 or below (excluded from digest) - still under 3x by raw ratio, but too big a jump now.\n")
+    result = score_job(SENIOR_PROJECT_MANAGER_JOB, pm_resume_text, client)
     print(json.dumps(result, indent=2))
 
 
