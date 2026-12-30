@@ -26,6 +26,14 @@ MODEL = "claude-sonnet-5"
 MAX_RETRIES = 3
 RETRY_BACKOFF_SECONDS = 5
 
+
+class ScoringTruncatedError(Exception):
+    """Raised when the model's response was cut off before completion
+    (stop_reason != "end_turn"), so the JSON it emitted can't be trusted
+    to parse - e.g. hitting max_tokens mid-response. The caller should
+    treat this as "this one job failed to score", not a reason to crash
+    the whole run."""
+
 SCORE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -145,7 +153,13 @@ def score_job(job: dict, resume_text: str, client: anthropic.Anthropic) -> dict:
         try:
             response = client.messages.create(
                 model=MODEL,
-                max_tokens=1024,
+                # 1024 was too tight a ceiling for this structured response
+                # (score/reason/location/company_name/company_description) -
+                # a 2026-12-30 production run hit max_tokens mid-response,
+                # truncating the JSON and crashing json.loads(). Raised well
+                # above any response we've seen so stop_reason=="max_tokens"
+                # becomes the rare exception rather than routine.
+                max_tokens=16000,
                 system=SYSTEM_PROMPT,
                 output_config={"format": {"type": "json_schema", "schema": SCORE_SCHEMA}},
                 messages=[
@@ -161,8 +175,17 @@ def score_job(job: dict, resume_text: str, client: anthropic.Anthropic) -> dict:
                 raise
             time.sleep(RETRY_BACKOFF_SECONDS * (2**attempt))
 
+    if response.stop_reason != "end_turn":
+        raise ScoringTruncatedError(
+            f"response stopped early (stop_reason={response.stop_reason!r}) - "
+            "output is likely truncated and not valid JSON"
+        )
+
     text = next(block.text for block in response.content if block.type == "text")
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ScoringTruncatedError(f"response was not valid JSON: {exc}") from exc
 
 
 def main():

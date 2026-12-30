@@ -30,7 +30,7 @@ from filter_messages import filter_messages
 from fetch_job_description import get_job_description
 from fetch_greenhouse_jobs import fetch_greenhouse_jobs
 from fetch_comeet_jobs import fetch_comeet_jobs
-from score_job import score_job
+from score_job import score_job, ScoringTruncatedError
 from seen_jobs import load_seen, save_seen, prune_old_entries, canonical_job_id
 from run_state import load_last_run_at, save_last_run_at, compute_effective_lookback_hours
 from send_email import build_email_html, send_email
@@ -160,35 +160,42 @@ def main():
 
     # Gather new (not-yet-seen) candidates from both sources into one list
     # before scoring, so they feed the same scoring loop and end up in one
-    # combined digest rather than two separate emails.
-    candidates = []  # (job_id, job, track)
+    # combined digest rather than two separate emails. `seen` is only
+    # mutated here for messages/jobs already fully resolved in a PRIOR run
+    # (safe - there's no loss risk, their fate is already settled); a
+    # genuinely new candidate's marker/job_id is tracked separately and
+    # only merged into `seen` after the email actually sends (see below) -
+    # marking something "seen" before it's been emailed is exactly what
+    # silently lost real jobs on 2026-12-30, when the run crashed mid-scoring
+    # after already marking that run's earlier successes as seen.
+    candidates = []  # (job_id, job, track, telegram_marker_or_None)
 
     for message, track in matched_pairs:
         marker = get_telegram_message_marker(message, track)
         if marker in seen:
-            continue  # this literal message was already processed - skip, no fetch needed
+            continue  # this literal message was already resolved before - skip, no fetch needed
 
         description, url = get_job_description(message.text)
         job = build_job_dict(message, description, url, group)
-        # Marked regardless of the cross-source check below, so a repeat
-        # encounter of this exact message (overlapping lookback windows)
-        # skips the fetch above next time even if it turns out to be a
-        # cross-source duplicate this time.
-        seen[marker] = today
-
         job_id = canonical_job_id(job["link"], track["id"])
-        if job_id in seen:
-            continue  # same real posting already sent via another source (or this one) - skip
 
-        candidates.append((job_id, job, track))
+        if job_id in seen:
+            # Already fully resolved via some source in a past run - safe
+            # to finalize this message's marker now too, so it's skipped
+            # outright (no fetch) if an overlapping future window hits it
+            # again.
+            seen[marker] = today
+            continue
+
+        candidates.append((job_id, job, track, marker))
 
     greenhouse_matches = fetch_greenhouse_jobs(config, seen=seen)
     print(f"Greenhouse: {len(greenhouse_matches)} new matched job(s)")
-    candidates.extend(greenhouse_matches)
+    candidates.extend((job_id, job, track, None) for job_id, job, track in greenhouse_matches)
 
     comeet_matches = fetch_comeet_jobs(config, seen=seen)
     print(f"Comeet: {len(comeet_matches)} new matched job(s)")
-    candidates.extend(comeet_matches)
+    candidates.extend((job_id, job, track, None) for job_id, job, track in comeet_matches)
 
     # The canonical job_id is now shared across all three sources (see
     # canonical_job_id), so the SAME real posting found two different ways
@@ -198,29 +205,51 @@ def main():
     # the seen dict loaded from disk at the start of the run, not against
     # each other's in-flight candidates - and get scored/sent twice in the
     # same digest. Dedup the combined list before scoring, keeping the
-    # first occurrence.
+    # first occurrence. (A dropped duplicate's Telegram marker, if any, is
+    # deliberately left unmarked here - if the surviving occurrence fails
+    # to score below, retrying via this message next run is the safe
+    # fallback rather than losing the job entirely.)
     seen_this_run = set()
     deduped_candidates = []
-    for job_id, job, track in candidates:
+    for job_id, job, track, marker in candidates:
         if job_id in seen_this_run:
             continue
         seen_this_run.add(job_id)
-        deduped_candidates.append((job_id, job, track))
+        deduped_candidates.append((job_id, job, track, marker))
     candidates = deduped_candidates
 
     print(f"{len(candidates)} total new job(s) to score")
 
-    for job_id, job, track in candidates:
-        result = score_job(job, resumes[track["id"]], client_ai)
+    # job_ids (and their Telegram marker, if any) that scored successfully -
+    # merged into `seen` only after the email send succeeds below.
+    newly_resolved_job_ids = []
+    newly_resolved_markers = []
+    scoring_failures = 0
+
+    for job_id, job, track, marker in candidates:
+        try:
+            result = score_job(job, resumes[track["id"]], client_ai)
+        except (ScoringTruncatedError, anthropic.APIError, KeyError, ValueError) as exc:
+            # One bad job must not take down the whole run - log it, leave
+            # it out of `seen` entirely (neither job_id nor marker), and
+            # move on; it's naturally retried next run since nothing here
+            # marks it as handled.
+            scoring_failures += 1
+            print(f"  SKIPPED (scoring failed): {job['title']!r} ({job['link']}) - {type(exc).__name__}: {exc}")
+            continue
+
         apply_extracted_fields(job, result)
         scored_by_track_id[track["id"]].append((result["score"], result["reason"], job))
-        seen[job_id] = today
-        # Save after every job, not just at the end - if scoring crashes
-        # partway through (e.g. hitting an API credit limit) a re-run
-        # picks up where it left off instead of re-scoring everything.
-        save_seen(seen_jobs_path, seen)
+        newly_resolved_job_ids.append(job_id)
+        if marker:
+            newly_resolved_markers.append(marker)
 
-    save_seen(seen_jobs_path, seen)  # also covers pruning-only runs with no new candidates
+    if candidates and scoring_failures == len(candidates):
+        sys.exit(
+            f"ERROR: all {len(candidates)} candidate job(s) failed to score - "
+            "aborting without sending a digest or marking anything as seen "
+            "(likely a systemic issue, e.g. the Claude API being unavailable)."
+        )
 
     track_results = []
     for track in config["tracks"]:
@@ -233,6 +262,16 @@ def main():
     subject = f"{config['email']['subject_prefix']} - {today}"
     send_email(subject, html_body, gmail_address, gmail_app_password, email_to)
     print(f"\nEmail sent to {email_to}: {included_count} job(s) scoring {min_score}+.")
+
+    # Only now - once the email has actually been sent - mark this run's
+    # successfully-scored jobs (and their Telegram markers) as seen. A
+    # crash anywhere above leaves them unmarked, so they're naturally
+    # retried next run instead of being silently lost.
+    for job_id in newly_resolved_job_ids:
+        seen[job_id] = today
+    for marker in newly_resolved_markers:
+        seen[marker] = today
+    save_seen(seen_jobs_path, seen)
 
     # Only recorded once the whole run has succeeded - if anything above
     # raises, the marker stays at the last known-good run, so next time's
