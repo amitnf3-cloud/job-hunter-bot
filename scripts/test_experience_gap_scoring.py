@@ -4,7 +4,8 @@
 Tests the updated SYSTEM_PROMPT's experience-gap weighting:
   1. A recreation of the קבוצת יעל (Yael Group) BI Analyst case that
      triggered this change: requires 6+ years, resume shows ~1 year (6x
-     gap) - should score 5 or below.
+     gap) - should score 4 or below (config.yaml's min_score_to_include
+     is 5, so a job meant to be excluded must score BELOW that).
   2. A hypothetical posting requiring 2-3 years - resume shows ~1 year
      (2x-3x gap), SAME field (data analysis) - should NOT be
      significantly capped, since the candidate considers this a
@@ -21,14 +22,20 @@ Tests the updated SYSTEM_PROMPT's experience-gap weighting:
      (if junior) operations/process-coordination experience. Expect
      this NOT to be penalized the way #3 is, since the candidate has
      genuine, if limited, experience in the actual required field.
-  5. The second follow-up fix: within a field the candidate DOES have
-     real experience in, the ~3x tolerance no longer scales without
-     limit at low absolute experience - a posting wanting 5+ years of
-     project management against the project_manager resume's ~1-2
-     years of real (if junior) PM-adjacent experience is still under
-     3x by raw ratio, but should now score low enough (5 or below) to
-     be excluded from the daily digest, not waved through as a small,
-     bridgeable gap the way Case 4's "2+ years" posting correctly is.
+  5. Within a field the candidate DOES have real experience in, the ~3x
+     tolerance no longer scales without limit at low absolute
+     experience - a posting wanting 5+ years of project management
+     against the project_manager resume's ~1-2 years of real (if
+     junior) PM-adjacent experience should score 4 or below, not waved
+     through as a small, bridgeable gap the way Case 4's "2+ years"
+     posting correctly is.
+  6. The exact gap flagged after Case 5: the flat cap is "up to ~3
+     years is fine" regardless of whether the live scoring reads the
+     candidate's real experience as ~1 or ~2 years - a posting wanting
+     4 years (just over the flat cap, previously landing in the old
+     "3x-5x moderate concern - pull down somewhat" tier when real
+     experience read as ~1 year, which wasn't enough to exclude it)
+     should now score 4 or below against the project_manager resume.
 
 Safe to delete once the scoring behavior is confirmed.
 """
@@ -108,6 +115,22 @@ SENIOR_PROJECT_MANAGER_JOB = {
     ),
 }
 
+FOUR_YEAR_PROJECT_MANAGER_JOB = {
+    "title": "Project Manager",
+    "company_name": "Example Mid-Level Projects Co",
+    "location": "Tel Aviv, Israel",
+    "description": (
+        "We are looking for a Project Manager with 4 years of project "
+        "management experience to join our operations team. "
+        "Responsibilities include planning and tracking project "
+        "timelines, coordinating across teams, managing stakeholder "
+        "communication, and driving projects to completion. Requirements: "
+        "4 years of project management experience, strong organizational "
+        "and communication skills, experience with MS Project or similar "
+        "PM tools."
+    ),
+}
+
 
 def main():
     api_key = os.environ.get("ANTHROPIC_API_KEY")
@@ -120,7 +143,7 @@ def main():
     client = anthropic.Anthropic()
 
     print("=== Case 1: Large gap (6+ years required vs ~1 year actual, ~6x) ===")
-    print("Expect: score capped at 5 or below, gap mentioned prominently.\n")
+    print("Expect: score 4 or below (excluded from digest), gap mentioned prominently.\n")
     result = score_job(LARGE_GAP_JOB, resume_text, client)
     print(json.dumps(result, indent=2))
 
@@ -140,8 +163,13 @@ def main():
     print(json.dumps(result, indent=2))
 
     print("\n=== Case 5: Same field, but posting wants 5+ years against ~1-2 years real PM-adjacent experience ===")
-    print("Expect: score 5 or below (excluded from digest) - still under 3x by raw ratio, but too big a jump now.\n")
+    print("Expect: score 4 or below (excluded from digest) - still under 3x by raw ratio, but too big a jump now.\n")
     result = score_job(SENIOR_PROJECT_MANAGER_JOB, pm_resume_text, client)
+    print(json.dumps(result, indent=2))
+
+    print("\n=== Case 6: Same field, posting wants 4 years (just over the flat ~3-year cap) ===")
+    print("Expect: score 4 or below (excluded) - this is the exact gap flagged after Case 5's live test.\n")
+    result = score_job(FOUR_YEAR_PROJECT_MANAGER_JOB, pm_resume_text, client)
     print(json.dumps(result, indent=2))
 
 
