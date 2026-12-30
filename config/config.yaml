@@ -49,6 +49,14 @@ tracks:
       - "business operations"
       - "biz ops manager"
       - "biz ops"
+      - "process analyst"
+      - "operational excellence"
+      - "product operations"
+      - "אנליסט תהליכים"
+      - "אנליסטית תהליכים"
+      - "אנליסט/ית תהליכים"
+      - "מצוינות תפעולית"
+      - "תפעול מוצר"
       # Hebrew for "operations" - catches Hebrew-titled postings like
       # "רכז.ת תפעול ואדמיניסטרציה" (Operations & Administration Coordinator)
       # that the English-only keywords above were structurally missing.
